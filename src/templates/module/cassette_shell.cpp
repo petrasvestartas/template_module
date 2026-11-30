@@ -193,14 +193,16 @@ std::vector<std::vector<long long>> CassetteShell::compute_neighbours() const {
 
     std::vector<std::vector<long long>> neighbours(faces.size());
 
-    for (size_t f = 0; f < faces.size(); f++)
-        for (const std::pair<size_t, size_t>& edge : mesh.face_edges(faces[f]).value()) {
+    for (size_t f = 0; f < faces.size(); f++) {
+        const std::vector<std::pair<size_t, size_t>> sides = mesh.face_edges(faces[f]).value();
+        for (const std::pair<size_t, size_t>& edge : sides) {
             const std::pair<size_t, size_t> twin = {edge.second, edge.first};
             const bool interior = halfedge_faces.count(twin) > 0;
             neighbours[f].push_back(
                 interior ? static_cast<long long>(face_index.at(halfedge_faces.at(twin))) : -1
             );
         }
+    }
 
     return neighbours;
 }
